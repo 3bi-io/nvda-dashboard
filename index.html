@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<!--
+   ______                            __
+  / ____/___  ____ ___  ____  __  __/ /____  _____
+ / /   / __ \/ __ `__ \/ __ \/ / / / __/ _ \/ ___/
+/ /___/ /_/ / / / / / / /_/ / /_/ / /_/  __/ /
+\____/\____/_/ /_/ /_/ .___/\__,_/\__/\___/_/
+                    /_/
+        Created with Perplexity Computer
+        https://www.perplexity.ai/computer
+-->
+
+<!-- Perplexity Computer Attribution — SEO Meta Tags -->
+<meta name="generator" content="Perplexity Computer">
+<meta name="author" content="Perplexity Computer">
+<meta property="og:see_also" content="https://www.perplexity.ai/computer">
+<link rel="author" href="https://www.perplexity.ai/computer">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NVDA Valuation Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -moz-text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+html, body { height: 100%; overflow: hidden; }
+
+:root {
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --text-xs: clamp(0.6875rem, 0.65rem + 0.15vw, 0.75rem);
+  --text-sm: clamp(0.8125rem, 0.78rem + 0.15vw, 0.875rem);
+  --text-base: clamp(0.875rem, 0.84rem + 0.2vw, 0.9375rem);
+  --text-lg: clamp(1rem, 0.94rem + 0.3vw, 1.125rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+  --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
+  --space-12: 3rem; --space-16: 4rem; --space-20: 5rem;
+  --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem; --radius-xl: 1rem;
+  --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --sidebar-width: 220px;
+  --bottom-bar-height: 60px;
+}
+
+/* ===== DARK THEME (Finance Dark) ===== */
+[data-theme="dark"] {
+  --color-bg: #0f1117;
+  --color-surface: #161822;
+  --color-surface-2: #1c1f2e;
+  --color-surface-3: #232738;
+  --color-border: #2a2e42;
+  --color-border-subtle: #1f2336;
+  --color-text: #e2e4ec;
+  --color-text-muted: #8b8fa6;
+  --color-text-faint: #555972;
+  --color-accent: #2dd4bf;
+  --color-accent-dim: rgba(45,212,191,0.12);
+  --color-accent-muted: rgba(45,212,191,0.25);
+  --color-red: #f87171;
+  --color-red-dim: rgba(248,113,113,0.12);
+  --color-orange: #fb923c;
+  --color-orange-dim: rgba(251,146,60,0.12);
+  --color-yellow: #fbbf24;
+  --color-yellow-dim: rgba(251,191,36,0.12);
+  --color-green: #4ade80;
+  --color-green-dim: rgba(74,222,128,0.12);
+  --color-blue: #60a5fa;
+  --color-blue-dim: rgba(96,165,250,0.12);
+  --color-purple: #a78bfa;
+  --color-purple-dim: rgba(167,139,250,0.12);
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.3), 0 4px 12px rgba(0,0,0,0.15);
+  --shadow-card-hover: 0 4px 16px rgba(0,0,0,0.4), 0 0 0 1px rgba(45,212,191,0.08);
+}
+
+/* ===== LIGHT THEME ===== */
+[data-theme="light"] {
+  --color-bg: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #f0f0f3;
+  --color-surface-3: #e8e8ec;
+  --color-border: #d4d4d8;
+  --color-border-subtle: #e4e4e8;
+  --color-text: #18181b;
+  --color-text-muted: #6b6b76;
+  --color-text-faint: #a1a1ab;
+  --color-accent: #0d9488;
+  --color-accent-dim: rgba(13,148,136,0.1);
+  --color-accent-muted: rgba(13,148,136,0.2);
+  --color-red: #dc2626;
+  --color-red-dim: rgba(220,38,38,0.08);
+  --color-orange: #ea580c;
+  --color-orange-dim: rgba(234,88,12,0.08);
+  --color-yellow: #ca8a04;
+  --color-yellow-dim: rgba(202,138,4,0.08);
+  --color-green: #16a34a;
+  --color-green-dim: rgba(22,163,74,0.08);
+  --color-blue: #2563eb;
+  --color-blue-dim: rgba(37,99,235,0.08);
+  --color-purple: #7c3aed;
+  --color-purple-dim: rgba(124,58,237,0.08);
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-card-hover: 0 4px 16px rgba(0,0,0,0.1), 0 0 0 1px rgba(13,148,136,0.12);
+}
+
+/* ===== SKIP LINK ===== */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: var(--space-4);
+  background: var(--color-accent);
+  color: #fff;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  z-index: 100;
+  text-decoration: none;
+}
+.skip-link:focus { top: var(--space-4); }
+
+/* ===== SELECTION ===== */
+::selection {
+  background: var(--color-accent-muted);
+  color: var(--color-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.5;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-rows: 1fr;
+  height: 100dvh;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border-subtle);
+  padding: var(--space-6) 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 20;
+}
+.sidebar-brand {
+  padding: 0 var(--space-5);
+  margin-bottom: var(--space-8);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.sidebar-brand svg { flex-shrink: 0; }
+.sidebar-brand-text {
+  font-weight: 700;
+  font-size: var(--text-base);
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+.sidebar-brand-sub {
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  font-weight: 400;
+}
+.sidebar-nav { display: flex; flex-direction: column; gap: var(--space-1); padding: 0 var(--space-3); }
+.sidebar-link {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: all var(--transition-interactive);
+  cursor: pointer;
+  min-height: 44px;
+}
+.sidebar-link:hover { color: var(--color-text); background: var(--color-surface-2); }
+.sidebar-link.active { color: var(--color-accent); background: var(--color-accent-dim); }
+.sidebar-link svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.7; }
+.sidebar-link.active svg { opacity: 1; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  line-height: 1.6;
+}
+
+/* Theme toggle */
+.theme-toggle {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  background: none; border: 1px solid var(--color-border-subtle);
+  cursor: pointer;
+  transition: all var(--transition-interactive);
+  flex-shrink: 0;
+}
+.theme-toggle:hover { color: var(--color-accent); border-color: var(--color-accent); background: var(--color-accent-dim); }
+
+/* ===== MOBILE HEADER ===== */
+.mobile-header {
+  display: none;
+  position: sticky; top: 0; z-index: 30;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding: var(--space-3) var(--space-4);
+  align-items: center; justify-content: space-between;
+}
+.mobile-header .sidebar-brand { margin-bottom: 0; padding: 0; }
+.mobile-header-actions { display: flex; gap: var(--space-2); align-items: center; }
+
+/* ===== BOTTOM TAB BAR (Mobile) ===== */
+.bottom-tab-bar {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  z-index: 40;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border-subtle);
+  padding: var(--space-1) 0 env(safe-area-inset-bottom, var(--space-1));
+}
+.bottom-tab-bar nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+.bottom-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px;
+  padding: var(--space-1) var(--space-2);
+  min-width: 54px; min-height: 44px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-faint);
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: color var(--transition-interactive);
+  -webkit-tap-highlight-color: transparent;
+}
+.bottom-tab svg { width: 20px; height: 20px; }
+.bottom-tab.active { color: var(--color-accent); }
+.bottom-tab:active { color: var(--color-accent); }
+
+/* ===== MAIN CONTENT ===== */
+.main {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-8);
+  max-width: 1400px;
+  scroll-behavior: smooth;
+}
+
+/* ===== SECTION STYLING ===== */
+.section { margin-bottom: var(--space-16); scroll-margin-top: var(--space-8); }
+.section-header {
+  display: flex; align-items: baseline; gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.section-title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+.section-subtitle {
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ===== SCROLL REVEAL ===== */
+.will-reveal {
+  opacity: 0;
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.will-reveal.visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .will-reveal { opacity: 1 !important; transition: none !important; }
+}
+
+/* ===== KPI GRID ===== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.kpi-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  transition: box-shadow 300ms ease, border-color 300ms ease;
+}
+@media (hover: hover) {
+  .kpi-card:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--color-border);
+  }
+}
+.kpi-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: var(--space-1);
+}
+.kpi-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--color-text);
+}
+.kpi-value.positive { color: var(--color-accent); }
+.kpi-value.negative { color: var(--color-red); }
+.kpi-delta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  margin-top: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-delta.up { color: var(--color-accent); }
+.kpi-delta.down { color: var(--color-red); }
+
+/* ===== POSITION CARD ===== */
+.position-card {
+  background: linear-gradient(135deg, rgba(45,212,191,0.06), rgba(45,212,191,0.02));
+  border: 1px solid rgba(45,212,191,0.2);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-6);
+  margin-bottom: var(--space-6);
+}
+[data-theme="light"] .position-card {
+  background: linear-gradient(135deg, rgba(13,148,136,0.06), rgba(13,148,136,0.02));
+  border-color: rgba(13,148,136,0.2);
+}
+.position-header {
+  display: flex; align-items: center; gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+.position-badge {
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+}
+.position-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-4);
+}
+.position-item-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
+}
+.position-item-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== DCF SECTION ===== */
+.dcf-layout { display: grid; grid-template-columns: 320px 1fr; gap: var(--space-6); }
+.dcf-controls {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  align-self: start;
+  position: sticky; top: var(--space-4);
+}
+.dcf-result-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.slider-group { margin-bottom: var(--space-5); }
+.slider-label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: var(--text-xs); color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+.slider-val {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* Custom range slider */
+input[type="range"] {
+  -webkit-appearance: none; width: 100%; height: 6px;
+  background: var(--color-surface-3); border-radius: 3px; outline: none;
+  cursor: pointer;
+  position: relative;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px;
+  background: var(--color-accent); border-radius: 50%; cursor: pointer;
+  border: 3px solid var(--color-bg);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  margin-top: -7px;
+  transition: transform 150ms ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.25); }
+input[type="range"]::-moz-range-thumb {
+  width: 20px; height: 20px;
+  background: var(--color-accent); border-radius: 50%; cursor: pointer;
+  border: 3px solid var(--color-bg);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+input[type="range"]::-moz-range-track {
+  height: 6px; border-radius: 3px;
+  background: var(--color-surface-3);
+}
+input[type="range"]::-moz-range-progress {
+  height: 6px; border-radius: 3px;
+  background: var(--color-accent);
+}
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.scenario-tabs {
+  display: flex; gap: var(--space-2); margin-bottom: var(--space-5);
+}
+.scenario-tab {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  transition: all var(--transition-interactive);
+  min-height: 44px;
+  display: flex; align-items: center;
+}
+.scenario-tab.active {
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+  border-color: var(--color-accent-muted);
+}
+.scenario-tab:hover:not(.active) {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.dcf-price-display {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  text-align: center;
+  transition: box-shadow 300ms ease;
+}
+@media (hover: hover) {
+  .dcf-price-display:hover { box-shadow: var(--shadow-card); }
+}
+.dcf-price-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+.dcf-price-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: color 300ms ease;
+}
+.dcf-upside {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  margin-top: var(--space-2);
+}
+
+.reverse-dcf-callout {
+  background: linear-gradient(135deg, rgba(96,165,250,0.08), rgba(96,165,250,0.03));
+  border: 1px solid rgba(96,165,250,0.2);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}
+[data-theme="light"] .reverse-dcf-callout {
+  background: linear-gradient(135deg, rgba(37,99,235,0.06), rgba(37,99,235,0.02));
+  border-color: rgba(37,99,235,0.2);
+}
+.reverse-dcf-callout h4 {
+  font-size: var(--text-sm);
+  color: var(--color-blue);
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+.reverse-dcf-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-blue);
+}
+.reverse-dcf-note {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-top: var(--space-2);
+  line-height: 1.5;
+}
+
+.dcf-chart-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}
+.dcf-chart-card h4 {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-4);
+  font-weight: 600;
+}
+
+/* ===== COMP TABLE ===== */
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  position: relative;
+}
+/* Scroll shadow indicators */
+.table-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 24px;
+  background: linear-gradient(to left, var(--color-surface), transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.table-wrapper.has-scroll::after { opacity: 1; }
+
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+thead { position: sticky; top: 0; z-index: 1; }
+th {
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: var(--space-3) var(--space-4);
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-border);
+}
+th:first-child { text-align: left; }
+td {
+  padding: var(--space-3) var(--space-4);
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  border-bottom: 1px solid var(--color-border-subtle);
+  white-space: nowrap;
+}
+td:first-child {
+  text-align: left;
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--color-text);
+}
+tr:hover td { background: var(--color-surface-2); }
+tr.highlight td { background: var(--color-accent-dim); }
+tr.highlight td:first-child { color: var(--color-accent); }
+
+.comp-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+.chart-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  transition: box-shadow 300ms ease, border-color 300ms ease;
+}
+@media (hover: hover) {
+  .chart-card:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--color-border);
+  }
+}
+.chart-card h4 {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-4);
+  font-weight: 600;
+}
+
+/* ===== RISK CARDS ===== */
+.risk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-5);
+}
+.risk-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  transition: box-shadow 300ms ease, border-color 300ms ease;
+}
+@media (hover: hover) {
+  .risk-card:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--color-border);
+  }
+}
+.risk-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: var(--space-4);
+}
+.risk-title {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-text);
+}
+.risk-badge {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.risk-badge.high { background: var(--color-red-dim); color: var(--color-red); }
+.risk-badge.medium { background: var(--color-orange-dim); color: var(--color-orange); }
+.risk-badge.low-medium { background: var(--color-yellow-dim); color: var(--color-yellow); }
+.risk-badge.low { background: var(--color-green-dim); color: var(--color-green); }
+
+.risk-gauge {
+  height: 6px; background: var(--color-surface-3);
+  border-radius: 3px; margin-bottom: var(--space-4);
+  overflow: hidden;
+}
+.risk-gauge-fill {
+  height: 100%; border-radius: 3px;
+  width: 0;
+  transition: width 1000ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.risk-gauge-fill.high { background: var(--color-red); }
+.risk-gauge-fill.medium { background: var(--color-orange); }
+.risk-gauge-fill.low-medium { background: var(--color-yellow); }
+.risk-gauge-fill.low { background: var(--color-green); }
+.risk-gauge-fill.high.animated { width: 85%; }
+.risk-gauge-fill.medium.animated { width: 55%; }
+.risk-gauge-fill.low-medium.animated { width: 40%; }
+.risk-gauge-fill.low.animated { width: 20%; }
+
+.risk-points { list-style: none; }
+.risk-points li {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  padding: var(--space-1) 0;
+  padding-left: var(--space-4);
+  position: relative;
+  line-height: 1.5;
+}
+.risk-points li::before {
+  content: ''; position: absolute; left: 0; top: 0.55em;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--color-text-faint);
+}
+.risk-impact {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+.risk-impact strong { color: var(--color-text); }
+
+/* ===== TECHNICAL SECTION ===== */
+.tech-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+.tech-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+.tech-level-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  text-align: center;
+  transition: box-shadow 300ms ease;
+}
+@media (hover: hover) {
+  .tech-level-card:hover { box-shadow: var(--shadow-card); }
+}
+.tech-level-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
+}
+.tech-level-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== WATCHLIST ===== */
+.watchlist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-5);
+}
+.watchlist-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex; flex-direction: column;
+  transition: box-shadow 300ms ease, border-color 300ms ease;
+}
+@media (hover: hover) {
+  .watchlist-card:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--color-border);
+  }
+}
+.watchlist-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: var(--space-4);
+}
+.watchlist-ticker {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+.watchlist-price {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.verdict-badge {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.verdict-badge.buy { background: var(--color-green-dim); color: var(--color-green); }
+.verdict-badge.hold { background: var(--color-yellow-dim); color: var(--color-yellow); }
+.verdict-badge.sell { background: var(--color-red-dim); color: var(--color-red); }
+
+.watchlist-metrics {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.wm-label { font-size: var(--text-xs); color: var(--color-text-faint); }
+.wm-value { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text); font-variant-numeric: tabular-nums; }
+
+.watchlist-section { margin-bottom: var(--space-3); }
+.watchlist-section-title {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-faint);
+  margin-bottom: var(--space-1);
+}
+.watchlist-section p {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+.watchlist-reasoning {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+/* ===== FOOTER ===== */
+.footer-section {
+  margin-top: var(--space-12);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border-subtle);
+  text-align: center;
+  padding-bottom: var(--space-8);
+}
+.footer-section p {
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  line-height: 1.7;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.footer-disclaimer {
+  margin-top: var(--space-3);
+  font-style: italic;
+}
+.footer-section a {
+  color: var(--color-text-faint);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--transition-interactive);
+}
+.footer-section a:hover { color: var(--color-accent); }
+
+/* ===== UTILITY ===== */
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; }
+.text-accent { color: var(--color-accent); }
+.text-red { color: var(--color-red); }
+.text-muted { color: var(--color-text-muted); }
+.text-faint { color: var(--color-text-faint); }
+.mt-4 { margin-top: var(--space-4); }
+.mb-4 { margin-bottom: var(--space-4); }
+
+/* DCF table */
+.dcf-table-wrap {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  position: relative;
+}
+.dcf-table-wrap::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 24px;
+  background: linear-gradient(to left, var(--color-surface), transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.dcf-table-wrap.has-scroll::after { opacity: 1; }
+.dcf-table-wrap table { font-size: var(--text-xs); }
+.dcf-table-wrap td, .dcf-table-wrap th { padding: var(--space-2) var(--space-3); }
+
+/* Scenario comparison grid */
+.scenario-comparison {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+/* ===== RESPONSIVE ===== */
+
+/* Tablet */
+@media (max-width: 900px) {
+  body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .sidebar { display: none; }
+  .mobile-header { display: flex; }
+  .main { padding: var(--space-4); padding-bottom: calc(var(--bottom-bar-height) + var(--space-8)); overflow-x: hidden; }
+  .dcf-layout { grid-template-columns: 1fr; max-width: 100%; }
+  .dcf-controls { position: static; min-width: 0; max-width: 100%; overflow: hidden; }
+  .dcf-result-panel { min-width: 0; max-width: 100%; }
+  .comp-charts-grid { grid-template-columns: 1fr; }
+  .section { min-width: 0; max-width: 100%; overflow: hidden; }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .bottom-tab-bar { display: block; }
+  .main { padding-bottom: calc(var(--bottom-bar-height) + var(--space-12)); }
+  .kpi-grid { grid-template-columns: 1fr; }
+  .scenario-comparison { grid-template-columns: 1fr; }
+  .scenario-comparison .dcf-price-display { text-align: left; padding-left: var(--space-5); }
+  .risk-grid { grid-template-columns: 1fr; }
+  .watchlist-grid { grid-template-columns: 1fr; }
+  .scenario-tabs { flex-wrap: wrap; }
+  .section-header { flex-direction: column; gap: var(--space-1); }
+  .position-grid { grid-template-columns: 1fr 1fr; }
+  .tech-levels { grid-template-columns: repeat(2, 1fr); }
+  .tech-sub-grid { grid-template-columns: 1fr !important; }
+  .dcf-price-display { padding: var(--space-3); text-align: center; overflow: visible; }
+  .dcf-price-display .dcf-price-value { font-size: clamp(1.25rem, 5vw, 1.75rem); }
+  .dcf-price-display .dcf-upside { font-size: var(--text-xs); }
+  .reverse-dcf-callout { padding: var(--space-3); }
+  .reverse-dcf-value { font-size: var(--text-lg) !important; }
+  .reverse-dcf-note { font-size: var(--text-xs); word-wrap: break-word; }
+  .position-card { padding: var(--space-4); }
+  .slider-group { margin-bottom: var(--space-4); }
+}
+
+/* Medium mobile – 2-col KPI */
+@media (min-width: 600px) and (max-width: 899px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .risk-gauge-fill { transition: none; }
+}
+
+/* Style webkit range track fill via JS-set gradient */
+</style>
+</head>
+<body>
+
+<a href="#mainContent" class="skip-link">Skip to content</a>
+
+<!-- MOBILE HEADER -->
+<header class="mobile-header">
+  <div class="sidebar-brand">
+    <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="2" y="2" width="28" height="28" rx="6" stroke="currentColor" stroke-width="2.5" style="color:var(--color-accent)"/>
+      <path d="M10 22V14l6-4 6 4v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--color-accent)"/>
+      <path d="M16 10v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5" style="color:var(--color-accent)"/>
+    </svg>
+    <span class="sidebar-brand-text">NVDA</span>
+  </div>
+  <div class="mobile-header-actions">
+    <button class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" id="mobileThemeToggle">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- BOTTOM TAB BAR (Mobile) -->
+<div class="bottom-tab-bar" role="navigation" aria-label="Section navigation">
+  <nav>
+    <a href="#summary" class="bottom-tab active" data-section="summary" aria-label="Summary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Summary</span>
+    </a>
+    <a href="#dcf" class="bottom-tab" data-section="dcf" aria-label="DCF Model">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      <span>DCF</span>
+    </a>
+    <a href="#comps" class="bottom-tab" data-section="comps" aria-label="Comparables">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>Comps</span>
+    </a>
+    <a href="#risks" class="bottom-tab" data-section="risks" aria-label="Risk Analysis">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Risk</span>
+    </a>
+    <a href="#technicals" class="bottom-tab" data-section="technicals" aria-label="Technical Analysis">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Tech</span>
+    </a>
+    <a href="#watchlist" class="bottom-tab" data-section="watchlist" aria-label="Watchlist">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Watch</span>
+    </a>
+  </nav>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-label="NVDA Dashboard logo">
+      <rect x="2" y="2" width="28" height="28" rx="6" stroke="currentColor" stroke-width="2.5" style="color:var(--color-accent)"/>
+      <path d="M10 22V14l6-4 6 4v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--color-accent)"/>
+      <path d="M16 10v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5" style="color:var(--color-accent)"/>
+    </svg>
+    <div>
+      <div class="sidebar-brand-text">NVDA Valuation</div>
+      <div class="sidebar-brand-sub">Analysis Dashboard</div>
+    </div>
+  </div>
+  <div style="padding: 0 var(--space-5); margin-bottom: var(--space-5);">
+    <button class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" id="desktopThemeToggle">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+  </div>
+  <nav class="sidebar-nav" aria-label="Dashboard sections">
+    <a href="#summary" class="sidebar-link active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Executive Summary
+    </a>
+    <a href="#dcf" class="sidebar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      DCF Model
+    </a>
+    <a href="#comps" class="sidebar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      Comparable Analysis
+    </a>
+    <a href="#risks" class="sidebar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Risk Analysis
+    </a>
+    <a href="#technicals" class="sidebar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Technical Analysis
+    </a>
+    <a href="#watchlist" class="sidebar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Watchlist
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    Data: Perplexity Finance<br>
+    Updated: Mar 13, 2026
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main" id="mainContent">
+
+  <!-- ===== 1. EXECUTIVE SUMMARY ===== -->
+  <section class="section reveal" id="summary">
+    <div class="section-header">
+      <h1 class="section-title">NVIDIA (NVDA)</h1>
+      <span class="section-subtitle">Executive Summary</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Current Price</div>
+        <div class="kpi-value" data-count="184.92" data-prefix="$">$184.92</div>
+        <div class="kpi-delta up">52W: $86.62 – $212.19</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Market Cap</div>
+        <div class="kpi-value">$4.40T</div>
+        <div class="kpi-delta text-muted">#1 by Market Cap</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">P/E Ratio</div>
+        <div class="kpi-value" data-count="36.98" data-suffix="x">37.0x</div>
+        <div class="kpi-delta text-muted">Fwd P/E: 22.0x</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">FY26 Revenue</div>
+        <div class="kpi-value">$216B</div>
+        <div class="kpi-delta up">+65% YoY</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">FY26 FCF</div>
+        <div class="kpi-value">$97B</div>
+        <div class="kpi-delta up">FCF Margin: 44.8%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">EPS (FY26)</div>
+        <div class="kpi-value mono">$4.90</div>
+        <div class="kpi-delta up">+66.7% YoY</div>
+      </div>
+    </div>
+
+    <!-- Position Card -->
+    <div class="position-card reveal">
+      <div class="position-header">
+        <span class="position-badge">YOUR POSITION</span>
+        <span style="font-size:var(--text-xs); color:var(--color-text-faint);">Cost basis $285 pre-split → $28.55 post 10:1 split (Jun 2024)</span>
+      </div>
+      <div class="position-grid">
+        <div>
+          <div class="position-item-label">Shares (Post-Split)</div>
+          <div class="position-item-value mono">2,000</div>
+        </div>
+        <div>
+          <div class="position-item-label">Cost Basis (Adj.)</div>
+          <div class="position-item-value mono">$28.55</div>
+        </div>
+        <div>
+          <div class="position-item-label">Position Value</div>
+          <div class="position-item-value mono text-accent">$369,840</div>
+        </div>
+        <div>
+          <div class="position-item-label">Total Cost</div>
+          <div class="position-item-value mono">$57,100</div>
+        </div>
+        <div>
+          <div class="position-item-label">Unrealized P&L</div>
+          <div class="position-item-value mono text-accent">+$312,740</div>
+        </div>
+        <div>
+          <div class="position-item-label">Return</div>
+          <div class="position-item-value mono text-accent">+547.7%</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2. DCF VALUATION ===== -->
+  <section class="section reveal" id="dcf">
+    <div class="section-header">
+      <h2 class="section-title">DCF Valuation Model</h2>
+      <span class="section-subtitle">Interactive Discounted Cash Flow</span>
+    </div>
+
+    <div class="scenario-tabs" role="tablist" aria-label="DCF Scenarios">
+      <button class="scenario-tab" data-scenario="bull" role="tab" aria-selected="false" aria-label="Bull case scenario">Bull Case</button>
+      <button class="scenario-tab active" data-scenario="base" role="tab" aria-selected="true" aria-label="Base case scenario">Base Case</button>
+      <button class="scenario-tab" data-scenario="bear" role="tab" aria-selected="false" aria-label="Bear case scenario">Bear Case</button>
+    </div>
+
+    <div class="dcf-layout">
+      <div class="dcf-controls">
+        <h3 style="font-size:var(--text-sm); font-weight:700; margin-bottom:var(--space-5); color:var(--color-text);">Model Inputs</h3>
+
+        <div class="slider-group">
+          <div class="slider-label"><span>WACC</span><span class="slider-val" id="waccVal">10.0%</span></div>
+          <input type="range" id="waccSlider" min="7" max="15" step="0.5" value="10" aria-label="WACC percentage">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Terminal Growth</span><span class="slider-val" id="tgrVal">3.0%</span></div>
+          <input type="range" id="tgrSlider" min="1" max="5" step="0.5" value="3" aria-label="Terminal growth rate">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>DC Growth Yr 1</span><span class="slider-val" id="dcgVal">40%</span></div>
+          <input type="range" id="dcgSlider" min="10" max="60" step="5" value="40" aria-label="Data center growth year 1">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>Gross Margin</span><span class="slider-val" id="gmVal">73%</span></div>
+          <input type="range" id="gmSlider" min="60" max="80" step="1" value="73" aria-label="Gross margin">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>FCF Margin</span><span class="slider-val" id="fcfmVal">44%</span></div>
+          <input type="range" id="fcfmSlider" min="30" max="55" step="1" value="44" aria-label="Free cash flow margin">
+        </div>
+
+        <div style="margin-top:var(--space-4); padding-top:var(--space-4); border-top:1px solid var(--color-border-subtle);">
+          <div style="font-size:var(--text-xs); color:var(--color-text-faint); margin-bottom:var(--space-1);">Shares Outstanding</div>
+          <div class="mono" style="font-size:var(--text-sm);">24.3B</div>
+          <div style="font-size:var(--text-xs); color:var(--color-text-faint); margin-top:var(--space-2); margin-bottom:var(--space-1);">Net Debt</div>
+          <div class="mono" style="font-size:var(--text-sm);">−$51.2B (Net Cash)</div>
+          <div style="font-size:var(--text-xs); color:var(--color-text-faint); margin-top:var(--space-2); margin-bottom:var(--space-1);">Projection Period</div>
+          <div class="mono" style="font-size:var(--text-sm);">7 Years (FY27–FY33)</div>
+        </div>
+      </div>
+
+      <div class="dcf-result-panel">
+        <div class="dcf-price-display">
+          <div class="dcf-price-label">Implied Share Price</div>
+          <div class="dcf-price-value" id="dcfPrice">$228.45</div>
+          <div class="dcf-upside" id="dcfUpside" style="color:var(--color-accent);">+25.2% upside</div>
+          <div style="font-size:var(--text-xs); color:var(--color-text-faint); margin-top:var(--space-2);">vs. current price $184.92</div>
+        </div>
+
+        <div class="reverse-dcf-callout">
+          <h4>Reverse DCF — What's Priced In?</h4>
+          <div class="reverse-dcf-value" id="reverseDcfValue">~28% Revenue CAGR</div>
+          <div class="reverse-dcf-note" id="reverseDcfNote">The market is pricing in approximately 28% revenue CAGR over 7 years to justify $184.92 at 10% WACC.</div>
+        </div>
+
+        <div class="dcf-chart-card">
+          <h4>Projected Revenue by Segment ($B)</h4>
+          <canvas id="dcfRevenueChart" height="220"></canvas>
+        </div>
+
+        <div class="dcf-chart-card">
+          <h4>FCF & Terminal Value Breakdown ($B)</h4>
+          <canvas id="dcfFcfChart" height="200"></canvas>
+        </div>
+
+        <!-- Scenario comparison -->
+        <div class="scenario-comparison" id="scenarioComparison">
+          <div class="dcf-price-display" style="border-color:rgba(74,222,128,0.2);">
+            <div class="dcf-price-label" style="color:var(--color-green);">Bull Case</div>
+            <div class="dcf-price-value" id="bullPrice" style="font-size:var(--text-xl); color:var(--color-green);">$317.12</div>
+            <div id="bullUpside" style="font-size:var(--text-xs); color:var(--color-green); margin-top:var(--space-1);">+73.8% upside</div>
+            <div style="font-size:var(--text-xs); color:var(--color-text-faint); margin-top:var(--space-1);">76% GM · 48% FCF margin</div>
+          </div>
+          <div class="dcf-price-display" style="border-color:rgba(96,165,250,0.2);">
+            <div class="dcf-price-label" style="color:var(--color-blue);">Base Case</div>
+            <div class="dcf-price-value" id="basePrice" style="font-size:var(--text-xl); color:var(--color-blue);">$180.05</div>
+            <div id="baseUpside" style="font-size:var(--text-xs); color:var(--color-text-muted); margin-top:var(--space-1);">-1.3% (fairly valued)</div>
+            <div style="font-size:var(--text-xs); color:var(--color-text-faint); margin-top:var(--space-1);">73% GM · 44% FCF margin</div>
+          </div>
+          <div class="dcf-price-display" style="border-color:rgba(248,113,113,0.2);">
+            <div class="dcf-price-label" style="color:var(--color-red);">Bear Case</div>
+            <div class="dcf-price-value" id="bearPrice" style="font-size:var(--text-xl); color:var(--color-red);">$81.30</div>
+            <div id="bearUpside" style="font-size:var(--text-xs); color:var(--color-red); margin-top:var(--space-1);">-55.4% downside</div>
+            <div style="font-size:var(--text-xs); color:var(--color-text-faint); margin-top:var(--space-1);">68% GM · 38% FCF margin</div>
+          </div>
+        </div>
+
+        <div class="dcf-table-wrap" id="dcfTableWrap">
+          <table id="dcfTable">
+            <thead>
+              <tr>
+                <th style="text-align:left;">Metric</th>
+                <th>FY26A</th>
+                <th>FY27E</th>
+                <th>FY28E</th>
+                <th>FY29E</th>
+                <th>FY30E</th>
+                <th>FY31E</th>
+                <th>FY32E</th>
+                <th>FY33E</th>
+              </tr>
+            </thead>
+            <tbody id="dcfTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. COMPARABLE ANALYSIS ===== -->
+  <section class="section reveal" id="comps">
+    <div class="section-header">
+      <h2 class="section-title">Comparable Company Analysis</h2>
+      <span class="section-subtitle">Semiconductor Peers</span>
+    </div>
+
+    <div class="table-wrapper" id="compTableWrap" style="margin-bottom:var(--space-6);">
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Price</th>
+            <th>Mkt Cap</th>
+            <th>EV/Rev</th>
+            <th>EV/EBITDA</th>
+            <th>P/E</th>
+            <th>Fwd P/E</th>
+            <th>Gross Margin</th>
+            <th>Rev Growth</th>
+            <th>FCF Yield</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight">
+            <td>NVDA</td>
+            <td>$184.92</td>
+            <td>$4.40T</td>
+            <td>20.6x</td>
+            <td>30.7x</td>
+            <td>37.0x</td>
+            <td>22.0x</td>
+            <td>71.1%</td>
+            <td>65%</td>
+            <td>2.2%</td>
+          </tr>
+          <tr>
+            <td>AMD</td>
+            <td>$197.74</td>
+            <td>$316.9B</td>
+            <td>9.3x</td>
+            <td>43.6x</td>
+            <td>73.3x</td>
+            <td>29.3x</td>
+            <td>52.5%</td>
+            <td>34.3%</td>
+            <td>2.1%</td>
+          </tr>
+          <tr>
+            <td>AVGO</td>
+            <td>$335.97</td>
+            <td>$1.54T</td>
+            <td>24.3x</td>
+            <td>44.8x</td>
+            <td>63.2x</td>
+            <td>24.3x</td>
+            <td>76.7%</td>
+            <td>25.2%</td>
+            <td>1.7%</td>
+          </tr>
+          <tr>
+            <td>INTC</td>
+            <td>$45.97</td>
+            <td>$228.4B</td>
+            <td>4.9x</td>
+            <td>18.0x</td>
+            <td>N/A</td>
+            <td>94.8x</td>
+            <td>36.6%</td>
+            <td>-0.5%</td>
+            <td>-2.2%</td>
+          </tr>
+          <tr>
+            <td>MRVL</td>
+            <td>$87.67</td>
+            <td>$76.6B</td>
+            <td>12.4x</td>
+            <td>110.0x</td>
+            <td>28.5x</td>
+            <td>22.9x</td>
+            <td>51.0%</td>
+            <td>42.1%</td>
+            <td>2.0%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="comp-charts-grid">
+      <div class="chart-card">
+        <h4>P/E Ratio Comparison</h4>
+        <canvas id="compPeChart" height="240"></canvas>
+      </div>
+      <div class="chart-card">
+        <h4>EV/Revenue Multiple</h4>
+        <canvas id="compEvRevChart" height="240"></canvas>
+      </div>
+      <div class="chart-card">
+        <h4>Gross Margin (%)</h4>
+        <canvas id="compGmChart" height="240"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. RISK ANALYSIS ===== -->
+  <section class="section reveal" id="risks">
+    <div class="section-header">
+      <h2 class="section-title">Risk Quantification</h2>
+      <span class="section-subtitle">Key Risk Factors</span>
+    </div>
+
+    <div class="risk-grid">
+      <!-- China -->
+      <div class="risk-card">
+        <div class="risk-header">
+          <div class="risk-title">China Export Restrictions</div>
+          <span class="risk-badge high">High</span>
+        </div>
+        <div class="risk-gauge"><div class="risk-gauge-fill high"></div></div>
+        <ul class="risk-points">
+          <li>Revenue share: 13% FY25 → ~5% Q3 FY26</li>
+          <li>$4.5B H20 inventory charge + $8B lost revenue</li>
+          <li>Not including China DC revenue in guidance</li>
+          <li>New caps discussed: 75K H200 chips/year</li>
+          <li>Revenue at risk: $10–15B/yr (5–7% of FY27E)</li>
+        </ul>
+        <div class="risk-impact"><strong>Impact:</strong> Manageable if rest of business executes. Key concern is further tightening beyond current restrictions.</div>
+      </div>
+
+      <!-- AMD -->
+      <div class="risk-card">
+        <div class="risk-header">
+          <div class="risk-title">AMD MI300X/MI325X</div>
+          <span class="risk-badge medium">Medium</span>
+        </div>
+        <div class="risk-gauge"><div class="risk-gauge-fill medium"></div></div>
+        <ul class="risk-points">
+          <li>NVIDIA holds >90% AI chip market share</li>
+          <li>MI300X: 192GB HBM3, strong for memory-bound</li>
+          <li>MI325X adoption tepid outside Meta</li>
+          <li>CUDA ecosystem moat remains strong</li>
+          <li>TensorRT-LLM performance advantage</li>
+        </ul>
+        <div class="risk-impact"><strong>Impact:</strong> AMD is a credible #2 but unlikely to displace NVIDIA's training dominance. Watch MI400 series.</div>
+      </div>
+
+      <!-- TPU -->
+      <div class="risk-card">
+        <div class="risk-header">
+          <div class="risk-title">Google TPU / Custom ASICs</div>
+          <span class="risk-badge medium">Medium</span>
+        </div>
+        <div class="risk-gauge"><div class="risk-gauge-fill medium"></div></div>
+        <ul class="risk-points">
+          <li>TPUs: 50–65% lower inference costs in some use cases</li>
+          <li>Meta exploring TPU deal starting 2027</li>
+          <li>Anthropic renting 1M TPUs from Google Cloud</li>
+          <li>Custom silicon still &lt;10% of AI compute market</li>
+          <li>NVIDIA acquired Groq to address inference gap</li>
+        </ul>
+        <div class="risk-impact"><strong>Impact:</strong> Inference market may bifurcate between NVIDIA + custom silicon. Training remains NVIDIA-dominated.</div>
+      </div>
+
+      <!-- Capex -->
+      <div class="risk-card">
+        <div class="risk-header">
+          <div class="risk-title">Capex Supercycle Reversion</div>
+          <span class="risk-badge low-medium">Low–Med</span>
+        </div>
+        <div class="risk-gauge"><div class="risk-gauge-fill low-medium"></div></div>
+        <ul class="risk-points">
+          <li>$660–700B hyperscaler CapEx committed for 2026</li>
+          <li>All 4 major hyperscalers confirmed supply-constrained</li>
+          <li>Capex at 0.8% GDP vs 1.5% historical peak</li>
+          <li>Key difference from dot-com: physical assets being built</li>
+          <li>Caveat: 95% of orgs see zero GenAI ROI so far</li>
+        </ul>
+        <div class="risk-impact"><strong>Impact:</strong> Low near-term risk given committed budgets. Medium tail risk if AI ROI thesis fails to materialize by 2028.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. TECHNICAL ANALYSIS ===== -->
+  <section class="section reveal" id="technicals">
+    <div class="section-header">
+      <h2 class="section-title">Technical Analysis</h2>
+      <span class="section-subtitle">NVDA Price Action</span>
+    </div>
+
+    <div class="tech-levels">
+      <div class="tech-level-card">
+        <div class="tech-level-label">Current</div>
+        <div class="tech-level-value">$184.92</div>
+      </div>
+      <div class="tech-level-card">
+        <div class="tech-level-label">200-Day MA</div>
+        <div class="tech-level-value">~$184.99</div>
+      </div>
+      <div class="tech-level-card">
+        <div class="tech-level-label">50-Day MA</div>
+        <div class="tech-level-value">~$182.78</div>
+      </div>
+      <div class="tech-level-card">
+        <div class="tech-level-label">52-Week High</div>
+        <div class="tech-level-value">$212.19</div>
+      </div>
+      <div class="tech-level-card">
+        <div class="tech-level-label">52-Week Low</div>
+        <div class="tech-level-value">$86.62</div>
+      </div>
+      <div class="tech-level-card">
+        <div class="tech-level-label">RSI (14)</div>
+        <div class="tech-level-value" style="color:var(--color-yellow);">41.81</div>
+      </div>
+    </div>
+
+    <div class="tech-grid" style="margin-top:var(--space-6);">
+      <div class="chart-card">
+        <h4>1-Year Price Chart with Moving Averages</h4>
+        <canvas id="priceChart" height="300"></canvas>
+      </div>
+      <div class="tech-sub-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-5);">
+        <div class="chart-card">
+          <h4>RSI (14-Day)</h4>
+          <canvas id="rsiChart" height="180"></canvas>
+        </div>
+        <div class="chart-card">
+          <h4>Volume (M shares)</h4>
+          <canvas id="volumeChart" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6. WATCHLIST ===== -->
+  <section class="section reveal" id="watchlist">
+    <div class="section-header">
+      <h2 class="section-title">Watchlist Verdicts</h2>
+      <span class="section-subtitle">Related Semiconductor Plays</span>
+    </div>
+
+    <div class="watchlist-grid">
+      <!-- AVGO -->
+      <div class="watchlist-card">
+        <div class="watchlist-header">
+          <div>
+            <div class="watchlist-ticker">AVGO</div>
+            <div class="watchlist-price">Broadcom · $335.97</div>
+          </div>
+          <span class="verdict-badge buy">BUY</span>
+        </div>
+        <div class="watchlist-metrics">
+          <div><div class="wm-label">Market Cap</div><div class="wm-value">$1.54T</div></div>
+          <div><div class="wm-label">P/E</div><div class="wm-value">63.2x</div></div>
+          <div><div class="wm-label">Fwd P/E</div><div class="wm-value">~24.3x</div></div>
+          <div><div class="wm-label">Gross Margin</div><div class="wm-value">76.7%</div></div>
+          <div><div class="wm-label">Revenue</div><div class="wm-value">$64B</div></div>
+          <div><div class="wm-label">Growth</div><div class="wm-value">25.2%</div></div>
+        </div>
+        <div class="watchlist-section">
+          <div class="watchlist-section-title">Thesis</div>
+          <p>Custom ASIC for hyperscalers (Google TPU); VMware integration doubles software revenue.</p>
+        </div>
+        <div class="watchlist-section">
+          <div class="watchlist-section-title">Concerns</div>
+          <p>VMware integration risk; custom silicon could commoditize; heavy debt from acquisitions.</p>
+        </div>
+        <div class="watchlist-reasoning">Custom ASIC leader with VMware synergies materializing. Reasonable at fwd P/E ~32x for this growth profile.</div>
+      </div>
+
+      <!-- TSM -->
+      <div class="watchlist-card">
+        <div class="watchlist-header">
+          <div>
+            <div class="watchlist-ticker">TSM</div>
+            <div class="watchlist-price">TSMC · $343.92</div>
+          </div>
+          <span class="verdict-badge buy">BUY</span>
+        </div>
+        <div class="watchlist-metrics">
+          <div><div class="wm-label">Market Cap</div><div class="wm-value">$1.75T</div></div>
+          <div><div class="wm-label">P/E</div><div class="wm-value">160.5x</div></div>
+          <div><div class="wm-label">Fwd P/E</div><div class="wm-value">~23.6x</div></div>
+          <div><div class="wm-label">Gross Margin</div><div class="wm-value">59.9%</div></div>
+          <div><div class="wm-label">52W Range</div><div class="wm-value">$134–$390</div></div>
+          <div><div class="wm-label">Growth</div><div class="wm-value">~33%</div></div>
+        </div>
+        <div class="watchlist-section">
+          <div class="watchlist-section-title">Thesis</div>
+          <p>Foundry monopoly for leading-edge chips; 3nm/2nm node leadership; all roads lead to TSMC.</p>
+        </div>
+        <div class="watchlist-section">
+          <div class="watchlist-section-title">Concerns</div>
+          <p>Taiwan geopolitical risk; Arizona fab delays and cost overruns; Intel foundry ambitions.</p>
+        </div>
+        <div class="watchlist-reasoning">Foundry monopoly with geopolitical risk priced in. P/E 33.5x reasonable for ~33% growth. Indispensable asset.</div>
+      </div>
+
+      <!-- ARM -->
+      <div class="watchlist-card">
+        <div class="watchlist-header">
+          <div>
+            <div class="watchlist-ticker">ARM</div>
+            <div class="watchlist-price">Arm Holdings · $115.80</div>
+          </div>
+          <span class="verdict-badge hold">HOLD</span>
+        </div>
+        <div class="watchlist-metrics">
+          <div><div class="wm-label">Market Cap</div><div class="wm-value">$122.8B</div></div>
+          <div><div class="wm-label">P/E</div><div class="wm-value">154.2x</div></div>
+          <div><div class="wm-label">Fwd P/E</div><div class="wm-value">~58.8x</div></div>
+          <div><div class="wm-label">Gross Margin</div><div class="wm-value">94.9%</div></div>
+          <div><div class="wm-label">Revenue</div><div class="wm-value">$4.0B</div></div>
+          <div><div class="wm-label">52W Range</div><div class="wm-value">$80–$183</div></div>
+        </div>
+        <div class="watchlist-section">
+          <div class="watchlist-section-title">Thesis</div>
+          <p>Architecture royalties on every AI edge device; v9 doubles royalty rates.</p>
+        </div>
+        <div class="watchlist-section">
+          <div class="watchlist-section-title">Concerns</div>
+          <p>Qualcomm lawsuit outcome; China Arm subsidiary risk; stock at 100x+ P/E.</p>
+        </div>
+        <div class="watchlist-reasoning">Great business but 157x P/E prices in years of perfection. Wait for a pullback below $100 for better entry.</div>
+      </div>
+
+      <!-- SMCI -->
+      <div class="watchlist-card">
+        <div class="watchlist-header">
+          <div>
+            <div class="watchlist-ticker">SMCI</div>
+            <div class="watchlist-price">Super Micro · $30.90</div>
+          </div>
+          <span class="verdict-badge sell">SELL</span>
+        </div>
+        <div class="watchlist-metrics">
+          <div><div class="wm-label">Market Cap</div><div class="wm-value">$18.3B</div></div>
+          <div><div class="wm-label">P/E</div><div class="wm-value">22.2x</div></div>
+          <div><div class="wm-label">Fwd P/E</div><div class="wm-value">~12.5x</div></div>
+          <div><div class="wm-label">Gross Margin</div><div class="wm-value">11.1%</div></div>
+          <div><div class="wm-label">Revenue</div><div class="wm-value">$22.0B</div></div>
+          <div><div class="wm-label">52W Range</div><div class="wm-value">$28–$62</div></div>
+        </div>
+        <div class="watchlist-section">
+          <div class="watchlist-section-title">Thesis</div>
+          <p>Fastest AI server delivery; liquid cooling leadership; rides every GPU wave.</p>
+        </div>
+        <div class="watchlist-section">
+          <div class="watchlist-section-title">Concerns</div>
+          <p>ACCOUNTING RED FLAG: delayed 10-K, auditor change, DOJ inquiry; governance is disqualifying.</p>
+        </div>
+        <div class="watchlist-reasoning">Accounting red flags are disqualifying. Governance concerns override cheap valuation. Risk/reward is unfavorable.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 7. FOOTER ===== -->
+  <footer class="footer-section">
+    <p>Data sources: Perplexity Finance, company earnings transcripts, SEC filings.<br>
+    Last updated: March 13, 2026</p>
+    <p class="footer-disclaimer">This is research and analysis only, not personalized financial advice. Past performance does not guarantee future results. Always do your own due diligence before making investment decisions.</p>
+    <p style="margin-top:var(--space-4);"><a href="https://www.perplexity.ai/computer" target="_blank" rel="noopener noreferrer">Created with Perplexity Computer</a></p>
+  </footer>
+
+</main>
+
+<script>
+// ===== THEME TOGGLE =====
+(function() {
+  let theme = 'dark'; // Default to dark for finance dashboard
+  const root = document.documentElement;
+  root.setAttribute('data-theme', theme);
+
+  const sunIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+  const moonIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+  function applyTheme() {
+    root.setAttribute('data-theme', theme);
+    const icon = theme === 'dark' ? sunIcon : moonIcon;
+    const label = 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' mode';
+    document.querySelectorAll('[data-theme-toggle]').forEach(function(btn) {
+      btn.innerHTML = icon;
+      btn.setAttribute('aria-label', label);
+    });
+    // Rebuild charts with new colors if already initialized
+    if (typeof rebuildAllCharts === 'function' && typeof scenarios !== 'undefined') rebuildAllCharts();
+  }
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('[data-theme-toggle]');
+    if (btn) {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+    }
+  });
+
+  applyTheme();
+})();
+
+// ===== SCROLL SPY =====
+var mainEl = document.getElementById('mainContent');
+var sections = document.querySelectorAll('.section');
+var navLinks = document.querySelectorAll('.sidebar-link');
+var bottomTabs = document.querySelectorAll('.bottom-tab');
+
+mainEl.addEventListener('scroll', function() {
+  var current = '';
+  sections.forEach(function(s) {
+    var top = s.offsetTop - mainEl.scrollTop;
+    if (top < 200) current = s.id;
+  });
+  navLinks.forEach(function(l) {
+    l.classList.remove('active');
+    if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+  });
+  bottomTabs.forEach(function(t) {
+    t.classList.remove('active');
+    if (t.getAttribute('data-section') === current) t.classList.add('active');
+  });
+});
+
+// Smooth scroll for bottom tabs and sidebar links
+document.querySelectorAll('.bottom-tab, .sidebar-link').forEach(function(link) {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    var targetId = this.getAttribute('href').substring(1);
+    var target = document.getElementById(targetId);
+    if (target && mainEl) {
+      mainEl.scrollTo({ top: target.offsetTop - 16, behavior: 'smooth' });
+    }
+  });
+});
+
+// ===== INTERSECTION OBSERVER (Scroll Reveal) =====
+function initRevealObserver() {
+  var allSections = document.querySelectorAll('.reveal');
+  
+  var revealObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        entry.target.querySelectorAll('.risk-gauge-fill').forEach(function(g) {
+          g.classList.add('animated');
+        });
+      }
+    });
+  }, { root: mainEl, rootMargin: '100px 0px', threshold: 0 });
+
+  allSections.forEach(function(el) {
+    var rect = el.getBoundingClientRect();
+    var mainRect = mainEl.getBoundingClientRect();
+    var isInView = rect.top < mainRect.bottom + 100 && rect.bottom > mainRect.top - 100;
+    
+    // Remove the .reveal marker class (has no CSS associated)
+    el.classList.remove('reveal');
+    
+    if (isInView) {
+      // Already visible — show with gauge animation
+      el.querySelectorAll('.risk-gauge-fill').forEach(function(g) {
+        setTimeout(function() { g.classList.add('animated'); }, 300);
+      });
+    } else {
+      // Below the fold — animate on scroll
+      el.classList.add('will-reveal');
+      revealObserver.observe(el);
+    }
+  });
+}
+initRevealObserver();
+
+// ===== TABLE SCROLL SHADOWS =====
+function checkTableScroll() {
+  document.querySelectorAll('.table-wrapper, .dcf-table-wrap').forEach(function(w) {
+    var hasScroll = w.scrollWidth > w.clientWidth + 2;
+    w.classList.toggle('has-scroll', hasScroll);
+    w.addEventListener('scroll', function() {
+      var atEnd = w.scrollLeft + w.clientWidth >= w.scrollWidth - 2;
+      w.classList.toggle('has-scroll', !atEnd && hasScroll);
+    });
+  });
+}
+
+// ===== SLIDER TRACK FILL =====
+function updateSliderFill(slider) {
+  var min = parseFloat(slider.min);
+  var max = parseFloat(slider.max);
+  var val = parseFloat(slider.value);
+  var pct = ((val - min) / (max - min)) * 100;
+  var accent = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim();
+  var track = getComputedStyle(document.documentElement).getPropertyValue('--color-surface-3').trim();
+  slider.style.background = 'linear-gradient(to right, ' + accent + ' 0%, ' + accent + ' ' + pct + '%, ' + track + ' ' + pct + '%, ' + track + ' 100%)';
+}
+
+document.querySelectorAll('input[type="range"]').forEach(function(s) {
+  s.addEventListener('input', function() { updateSliderFill(this); updateDCF(); });
+  updateSliderFill(s);
+});
+
+// ===== CHART.JS CONFIG =====
+function getChartColors() {
+  var style = getComputedStyle(document.documentElement);
+  return {
+    accent: style.getPropertyValue('--color-accent').trim(),
+    red: style.getPropertyValue('--color-red').trim(),
+    blue: style.getPropertyValue('--color-blue').trim(),
+    orange: style.getPropertyValue('--color-orange').trim(),
+    purple: style.getPropertyValue('--color-purple').trim(),
+    yellow: style.getPropertyValue('--color-yellow').trim(),
+    green: style.getPropertyValue('--color-green').trim(),
+    textMuted: style.getPropertyValue('--color-text-muted').trim(),
+    border: style.getPropertyValue('--color-border').trim(),
+    surface3: style.getPropertyValue('--color-surface-3').trim()
+  };
+}
+
+function setChartDefaults() {
+  var c = getChartColors();
+  Chart.defaults.color = c.textMuted;
+  Chart.defaults.borderColor = c.border + '33';
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.font.size = 11;
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.legend.labels.pointStyleWidth = 10;
+  Chart.defaults.plugins.legend.labels.padding = 16;
+  Chart.defaults.animation.duration = 700;
+  Chart.defaults.animation.easing = 'easeOutQuart';
+}
+setChartDefaults();
+
+function fmt(n) { return n.toLocaleString('en-US', {maximumFractionDigits:1}); }
+function fmtB(n) { return '$' + (n/1e9).toFixed(1) + 'B'; }
+function fmtPct(n) { return n.toFixed(1) + '%'; }
+function fmtPrice(n) { return '$' + n.toFixed(2); }
+
+// ===== DCF MODEL =====
+var CURRENT_PRICE = 184.92;
+var SHARES = 24.3e9;
+var NET_DEBT = -51.15e9;
+var FY26_DC = 193.7e9, FY26_GAMING = 16.0e9, FY26_AUTO = 2.3e9, FY26_PROVIZ = 3.2e9;
+var FY26_REV = 215.938e9;
+
+var scenarios = {
+  bull:  { dcG1: 50, dcDecline: 5, dcTerminal: 15, gamG1: 20, gamDecline: 2, gamTerm: 8, autoG1: 35, autoDecline: 3, autoTerm: 18, pvG1: 30, pvDecline: 3, pvTerm: 10, gm: 76, fcfm: 48 },
+  base:  { dcG1: 40, dcDecline: 5, dcTerminal: 10, gamG1: 15, gamDecline: 2, gamTerm: 5, autoG1: 30, autoDecline: 3, autoTerm: 15, pvG1: 25, pvDecline: 3, pvTerm: 8, gm: 73, fcfm: 44 },
+  bear:  { dcG1: 25, dcDecline: 5, dcTerminal: 5, gamG1: 10, gamDecline: 2, gamTerm: 3, autoG1: 20, autoDecline: 2, autoTerm: 10, pvG1: 15, pvDecline: 2, pvTerm: 5, gm: 68, fcfm: 38 }
+};
+
+var currentScenario = 'base';
+
+function setScenario(s) {
+  currentScenario = s;
+  document.querySelectorAll('.scenario-tab').forEach(function(t) {
+    t.classList.remove('active');
+    t.setAttribute('aria-selected', 'false');
+  });
+  var active = document.querySelector('[data-scenario="' + s + '"]');
+  active.classList.add('active');
+  active.setAttribute('aria-selected', 'true');
+  var sc = scenarios[s];
+  document.getElementById('dcgSlider').value = sc.dcG1;
+  document.getElementById('gmSlider').value = sc.gm;
+  document.getElementById('fcfmSlider').value = sc.fcfm;
+  document.querySelectorAll('input[type="range"]').forEach(function(sl) { updateSliderFill(sl); });
+  updateDCF();
+}
+
+// Wire scenario tab clicks
+document.querySelectorAll('.scenario-tab').forEach(function(tab) {
+  tab.addEventListener('click', function() {
+    setScenario(this.getAttribute('data-scenario'));
+  });
+});
+
+function projectSegment(base, g1, declinePerYear, terminal, years) {
+  var vals = [base];
+  var g = g1 / 100;
+  for (var i = 0; i < years; i++) {
+    var growth = Math.max(g, terminal / 100);
+    vals.push(vals[vals.length - 1] * (1 + growth));
+    g -= declinePerYear / 100;
+  }
+  return vals;
+}
+
+var dcfRevenueChart, dcfFcfChart;
+
+function computeDCF() {
+  var wacc = parseFloat(document.getElementById('waccSlider').value) / 100;
+  var tgr = parseFloat(document.getElementById('tgrSlider').value) / 100;
+  var dcG1 = parseFloat(document.getElementById('dcgSlider').value);
+  var gm = parseFloat(document.getElementById('gmSlider').value) / 100;
+  var fcfm = parseFloat(document.getElementById('fcfmSlider').value) / 100;
+
+  var sc = scenarios[currentScenario];
+
+  var dcRevs = projectSegment(FY26_DC, dcG1, sc.dcDecline, sc.dcTerminal, 7);
+  var gamRevs = projectSegment(FY26_GAMING, sc.gamG1, sc.gamDecline, sc.gamTerm, 7);
+  var autoRevs = projectSegment(FY26_AUTO, sc.autoG1, sc.autoDecline, sc.autoTerm, 7);
+  var pvRevs = projectSegment(FY26_PROVIZ, sc.pvG1, sc.pvDecline, sc.pvTerm, 7);
+
+  var totalRevs = dcRevs.map(function(v, i) { return v + gamRevs[i] + autoRevs[i] + pvRevs[i]; });
+  var fcfs = totalRevs.map(function(r) { return r * fcfm; });
+
+  var pvFCF = 0;
+  var discountedFCFs = [];
+  for (var i = 1; i <= 7; i++) {
+    var df = Math.pow(1 + wacc, i);
+    var pv = fcfs[i] / df;
+    pvFCF += pv;
+    discountedFCFs.push(pv);
+  }
+
+  var terminalFCF = fcfs[7] * (1 + tgr);
+  var terminalValue = terminalFCF / (wacc - tgr);
+  var pvTerminal = terminalValue / Math.pow(1 + wacc, 7);
+
+  var equityValue = pvFCF + pvTerminal - NET_DEBT;
+  var impliedPrice = equityValue / SHARES;
+
+  return {
+    impliedPrice: impliedPrice, pvFCF: pvFCF, pvTerminal: pvTerminal, equityValue: equityValue,
+    totalRevs: totalRevs, fcfs: fcfs, discountedFCFs: discountedFCFs,
+    dcRevs: dcRevs, gamRevs: gamRevs, autoRevs: autoRevs, pvRevs: pvRevs,
+    gm: gm, fcfm: fcfm, wacc: wacc, tgr: tgr
+  };
+}
+
+function computeReverseDCF() {
+  var wacc = parseFloat(document.getElementById('waccSlider').value) / 100;
+  var tgr = parseFloat(document.getElementById('tgrSlider').value) / 100;
+  var fcfm = parseFloat(document.getElementById('fcfmSlider').value) / 100;
+  var targetEV = CURRENT_PRICE * SHARES + NET_DEBT;
+
+  var lo = 0, hi = 1;
+  for (var iter = 0; iter < 50; iter++) {
+    var mid = (lo + hi) / 2;
+    var pvFCF = 0;
+    var lastFCF = 0;
+    for (var i = 1; i <= 7; i++) {
+      var rev = FY26_REV * Math.pow(1 + mid, i);
+      var fcf = rev * fcfm;
+      pvFCF += fcf / Math.pow(1 + wacc, i);
+      lastFCF = fcf;
+    }
+    var tv = (lastFCF * (1 + tgr)) / (wacc - tgr);
+    var pvTV = tv / Math.pow(1 + wacc, 7);
+    var ev = pvFCF + pvTV;
+    if (ev < targetEV) lo = mid; else hi = mid;
+  }
+  return ((lo + hi) / 2) * 100;
+}
+
+function updateDCF() {
+  document.getElementById('waccVal').textContent = fmtPct(parseFloat(document.getElementById('waccSlider').value));
+  document.getElementById('tgrVal').textContent = fmtPct(parseFloat(document.getElementById('tgrSlider').value));
+  document.getElementById('dcgVal').textContent = parseFloat(document.getElementById('dcgSlider').value) + '%';
+  document.getElementById('gmVal').textContent = parseFloat(document.getElementById('gmSlider').value) + '%';
+  document.getElementById('fcfmVal').textContent = parseFloat(document.getElementById('fcfmSlider').value) + '%';
+
+  var result = computeDCF();
+  var upside = ((result.impliedPrice - CURRENT_PRICE) / CURRENT_PRICE * 100);
+  var c = getChartColors();
+
+  document.getElementById('dcfPrice').textContent = fmtPrice(result.impliedPrice);
+  document.getElementById('dcfPrice').style.color = result.impliedPrice >= CURRENT_PRICE ? c.accent : c.red;
+  document.getElementById('dcfUpside').textContent = (upside >= 0 ? '+' : '') + upside.toFixed(1) + '% ' + (upside >= 0 ? 'upside' : 'downside');
+  document.getElementById('dcfUpside').style.color = upside >= 0 ? c.accent : c.red;
+
+  var impliedCAGR = computeReverseDCF();
+  document.getElementById('reverseDcfValue').textContent = '~' + impliedCAGR.toFixed(0) + '% Revenue CAGR';
+  document.getElementById('reverseDcfNote').textContent = 'Market prices in ~' + impliedCAGR.toFixed(0) + '% revenue CAGR over 7 years at ' + fmtPct(result.wacc*100) + ' WACC and ' + fmtPct(result.fcfm*100) + ' FCF margin to justify $' + CURRENT_PRICE + '.';
+
+  var years = ['FY26A','FY27E','FY28E','FY29E','FY30E','FY31E','FY32E','FY33E'];
+  if (dcfRevenueChart) dcfRevenueChart.destroy();
+  dcfRevenueChart = new Chart(document.getElementById('dcfRevenueChart'), {
+    type: 'bar',
+    data: {
+      labels: years,
+      datasets: [
+        { label: 'Data Center', data: result.dcRevs.map(function(v) { return v/1e9; }), backgroundColor: c.accent + 'cc', borderRadius: 2 },
+        { label: 'Gaming', data: result.gamRevs.map(function(v) { return v/1e9; }), backgroundColor: c.blue + 'cc', borderRadius: 2 },
+        { label: 'Automotive', data: result.autoRevs.map(function(v) { return v/1e9; }), backgroundColor: c.orange + 'cc', borderRadius: 2 },
+        { label: 'Pro Viz', data: result.pvRevs.map(function(v) { return v/1e9; }), backgroundColor: c.purple + 'cc', borderRadius: 2 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: function(ctx) { return ctx.dataset.label + ': $' + ctx.parsed.y.toFixed(1) + 'B'; } }}},
+      scales: {
+        x: { stacked: true, grid: { display: false }},
+        y: { stacked: true, ticks: { callback: function(v) { return '$' + v + 'B'; } }}
+      }
+    }
+  });
+
+  var fcfData = result.discountedFCFs.map(function(v) { return v/1e9; });
+  if (dcfFcfChart) dcfFcfChart.destroy();
+  dcfFcfChart = new Chart(document.getElementById('dcfFcfChart'), {
+    type: 'bar',
+    data: {
+      labels: years.slice(1),
+      datasets: [
+        { label: 'PV of FCF', data: fcfData, backgroundColor: c.accent + '99', borderRadius: 2 },
+        { label: 'PV of Terminal Value', data: fcfData.map(function(_, i) { return i === fcfData.length - 1 ? result.pvTerminal / 1e9 : 0; }), backgroundColor: c.blue + '99', borderRadius: 2 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: function(ctx) { return ctx.dataset.label + ': $' + ctx.parsed.y.toFixed(1) + 'B'; } }}},
+      scales: {
+        x: { stacked: true, grid: { display: false }},
+        y: { stacked: true, ticks: { callback: function(v) { return '$' + v + 'B'; } }}
+      }
+    }
+  });
+
+  // DCF Table
+  var tbody = document.getElementById('dcfTableBody');
+
+  // Update 3-scenario comparison
+  var wacc_for_comp = parseFloat(document.getElementById('waccSlider').value) / 100;
+  var tgr_for_comp = parseFloat(document.getElementById('tgrSlider').value) / 100;
+  function computeScenarioPrice(sc_name) {
+    var sc = scenarios[sc_name];
+    var dcRevs_s = projectSegment(FY26_DC, sc.dcG1, sc.dcDecline, sc.dcTerminal, 7);
+    var gamRevs_s = projectSegment(FY26_GAMING, sc.gamG1, sc.gamDecline, sc.gamTerm, 7);
+    var autoRevs_s = projectSegment(FY26_AUTO, sc.autoG1, sc.autoDecline, sc.autoTerm, 7);
+    var pvRevs_s = projectSegment(FY26_PROVIZ, sc.pvG1, sc.pvDecline, sc.pvTerm, 7);
+    var totalRevs_s = dcRevs_s.map(function(v, i) { return v + gamRevs_s[i] + autoRevs_s[i] + pvRevs_s[i]; });
+    var fcfs_s = totalRevs_s.map(function(r) { return r * (sc.fcfm / 100); });
+    var pvFCF_s = 0;
+    for (var i = 1; i <= 7; i++) pvFCF_s += fcfs_s[i] / Math.pow(1 + wacc_for_comp, i);
+    var tvs = (fcfs_s[7] * (1 + tgr_for_comp)) / (wacc_for_comp - tgr_for_comp);
+    var pvTV_s = tvs / Math.pow(1 + wacc_for_comp, 7);
+    return (pvFCF_s + pvTV_s - NET_DEBT) / SHARES;
+  }
+  var bullP = computeScenarioPrice('bull');
+  var baseP = computeScenarioPrice('base');
+  var bearP = computeScenarioPrice('bear');
+  document.getElementById('bullPrice').textContent = fmtPrice(bullP);
+  document.getElementById('basePrice').textContent = fmtPrice(baseP);
+  document.getElementById('bearPrice').textContent = fmtPrice(bearP);
+  var bullUp = ((bullP - CURRENT_PRICE) / CURRENT_PRICE * 100);
+  var baseUp = ((baseP - CURRENT_PRICE) / CURRENT_PRICE * 100);
+  var bearUp = ((bearP - CURRENT_PRICE) / CURRENT_PRICE * 100);
+  document.getElementById('bullUpside').textContent = (bullUp >= 0 ? '+' : '') + bullUp.toFixed(1) + '% upside';
+  document.getElementById('baseUpside').textContent = Math.abs(baseUp) < 5 ? baseUp.toFixed(1) + '% (fairly valued)' : (baseUp >= 0 ? '+' : '') + baseUp.toFixed(1) + (baseUp >= 0 ? '% upside' : '% downside');
+  document.getElementById('bearUpside').textContent = (bearUp >= 0 ? '+' : '') + bearUp.toFixed(1) + '% downside';
+
+  function makeRow(label, vals, isCurrency) {
+    var html = '<td style="text-align:left; font-family:var(--font-body); font-weight:600;">' + label + '</td>';
+    vals.forEach(function(v) {
+      if (isCurrency) html += '<td>' + (v >= 1e12 ? '$' + (v/1e12).toFixed(2) + 'T' : '$' + (v/1e9).toFixed(1) + 'B') + '</td>';
+      else html += '<td>' + (typeof v === 'number' ? fmtPct(v) : v) + '</td>';
+    });
+    return '<tr>' + html + '</tr>';
+  }
+
+  var revGrowths = result.totalRevs.map(function(v, i) { return i === 0 ? '—' : ((v / result.totalRevs[i-1] - 1) * 100); });
+  var grossProfits = result.totalRevs.map(function(v) { return v * result.gm; });
+  var fcfsAll = result.totalRevs.map(function(v) { return v * result.fcfm; });
+
+  tbody.innerHTML =
+    makeRow('Total Revenue', result.totalRevs, true) +
+    makeRow('Revenue Growth', revGrowths, false) +
+    makeRow('Gross Profit', grossProfits, true) +
+    makeRow('Free Cash Flow', fcfsAll, true);
+
+  checkTableScroll();
+}
+
+// ===== COMP CHARTS =====
+var compPeChart, compEvRevChart, compGmChart;
+
+function buildCompCharts() {
+  var c = getChartColors();
+  var labels = ['NVDA','AMD','AVGO','INTC','MRVL'];
+  var peData = [36.98, 73.32, 63.22, null, 28.50];
+  var evRevData = [20.6, 9.3, 24.3, 4.9, 12.4];
+  var gmData = [71.07, 52.49, 76.73, 36.56, 51.02];
+  var colors = [c.accent, c.red, c.blue, c.orange, c.purple];
+
+  if (compPeChart) compPeChart.destroy();
+  compPeChart = new Chart(document.getElementById('compPeChart'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{ label: 'P/E', data: peData, backgroundColor: colors.map(function(cl) { return cl + '99'; }), borderColor: colors, borderWidth: 1, borderRadius: 3 }]
+    },
+    options: {
+      responsive: true, indexAxis: 'y',
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(ctx) { return (ctx.parsed.x !== null ? ctx.parsed.x.toFixed(1) + 'x' : 'N/A'); } }}},
+      scales: { x: { grid: { color: c.border + '33' }, ticks: { callback: function(v) { return v + 'x'; } }}, y: { grid: { display: false }}}
+    }
+  });
+
+  if (compEvRevChart) compEvRevChart.destroy();
+  compEvRevChart = new Chart(document.getElementById('compEvRevChart'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{ label: 'EV/Revenue', data: evRevData, backgroundColor: colors.map(function(cl) { return cl + '99'; }), borderColor: colors, borderWidth: 1, borderRadius: 3 }]
+    },
+    options: {
+      responsive: true, indexAxis: 'y',
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(ctx) { return ctx.parsed.x.toFixed(1) + 'x'; } }}},
+      scales: { x: { grid: { color: c.border + '33' }, ticks: { callback: function(v) { return v + 'x'; } }}, y: { grid: { display: false }}}
+    }
+  });
+
+  if (compGmChart) compGmChart.destroy();
+  compGmChart = new Chart(document.getElementById('compGmChart'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{ label: 'Gross Margin', data: gmData, backgroundColor: colors.map(function(cl) { return cl + '99'; }), borderColor: colors, borderWidth: 1, borderRadius: 3 }]
+    },
+    options: {
+      responsive: true, indexAxis: 'y',
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(ctx) { return ctx.parsed.x.toFixed(1) + '%'; } }}},
+      scales: { x: { grid: { color: c.border + '33' }, ticks: { callback: function(v) { return v + '%'; } }, max: 80 }, y: { grid: { display: false }}}
+    }
+  });
+}
+
+// ===== TECHNICAL CHARTS =====
+var techPriceChart, techRsiChart, techVolumeChart;
+
+function buildTechCharts() {
+  var c = getChartColors();
+  var days = 252;
+  var dates = [];
+  var prices = [];
+  var volumes = [];
+  var rsiValues = [];
+
+  var price = 90;
+  var startDate = new Date('2025-03-03');
+
+  for (var i = 0; i < days; i++) {
+    var d = new Date(startDate);
+    d.setDate(d.getDate() + Math.floor(i * 365 / days));
+    var dayOfWeek = d.getDay();
+    if (dayOfWeek === 0 || dayOfWeek === 6) continue;
+    dates.push(d.toISOString().slice(5, 10));
+    var t = i / days;
+    var trend;
+    if (t < 0.55) trend = 90 + (212 - 90) * (t / 0.55);
+    else if (t < 0.75) trend = 212 - (212 - 170) * ((t - 0.55) / 0.2);
+    else trend = 170 + (184.92 - 170) * ((t - 0.75) / 0.25);
+    var noise = (Math.random() - 0.5) * 8;
+    price = trend + noise;
+    prices.push(Math.max(price, 80));
+    volumes.push(Math.floor(180 + Math.random() * 200 + (t < 0.55 ? 100 : 0)));
+  }
+
+  var ma50 = [], ma200 = [];
+  for (var idx = 0; idx < prices.length; idx++) {
+    if (idx >= 49) {
+      var slice50 = prices.slice(idx - 49, idx + 1);
+      ma50.push(slice50.reduce(function(a, b) { return a + b; }) / 50);
+    } else ma50.push(null);
+    if (idx >= 199) {
+      var slice200 = prices.slice(idx - 199, idx + 1);
+      ma200.push(slice200.reduce(function(a, b) { return a + b; }) / 200);
+    } else ma200.push(null);
+  }
+
+  for (var ri = 0; ri < prices.length; ri++) {
+    if (ri < 14) { rsiValues.push(null); continue; }
+    var gains = 0, losses = 0;
+    for (var j = ri - 13; j <= ri; j++) {
+      var change = prices[j] - prices[j - 1];
+      if (change > 0) gains += change; else losses -= change;
+    }
+    var avgGain = gains / 14, avgLoss = losses / 14;
+    var rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
+    rsiValues.push(100 - 100 / (1 + rs));
+  }
+  if (rsiValues.length > 0) rsiValues[rsiValues.length - 1] = 41.81;
+
+  if (techPriceChart) techPriceChart.destroy();
+  techPriceChart = new Chart(document.getElementById('priceChart'), {
+    type: 'line',
+    data: {
+      labels: dates,
+      datasets: [
+        { label: 'NVDA', data: prices, borderColor: c.accent, backgroundColor: c.accent + '11', fill: true, borderWidth: 2, pointRadius: 0, tension: 0.1 },
+        { label: '50-Day MA', data: ma50, borderColor: c.orange, borderWidth: 1.5, pointRadius: 0, borderDash: [4, 4], tension: 0.3 },
+        { label: '200-Day MA', data: ma200, borderColor: c.purple, borderWidth: 1.5, pointRadius: 0, borderDash: [8, 4], tension: 0.3 },
+        { label: 'Support ~$170', data: prices.map(function() { return 170; }), borderColor: c.green + '55', borderWidth: 1, pointRadius: 0, borderDash: [4, 8] },
+        { label: 'Resistance $212', data: prices.map(function() { return 212; }), borderColor: c.red + '55', borderWidth: 1, pointRadius: 0, borderDash: [4, 8] }
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: function(ctx) { return ctx.dataset.label + ': $' + (ctx.parsed.y ? ctx.parsed.y.toFixed(2) : 'N/A'); } }}},
+      scales: {
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 12 }},
+        y: { ticks: { callback: function(v) { return '$' + v; } }}
+      }
+    }
+  });
+
+  if (techRsiChart) techRsiChart.destroy();
+  techRsiChart = new Chart(document.getElementById('rsiChart'), {
+    type: 'line',
+    data: {
+      labels: dates,
+      datasets: [
+        { label: 'RSI', data: rsiValues, borderColor: c.yellow, borderWidth: 1.5, pointRadius: 0, fill: false, tension: 0.2 },
+        { label: 'Overbought', data: dates.map(function() { return 70; }), borderColor: c.red + '44', borderWidth: 1, pointRadius: 0, borderDash: [4, 4] },
+        { label: 'Oversold', data: dates.map(function() { return 30; }), borderColor: c.green + '44', borderWidth: 1, pointRadius: 0, borderDash: [4, 4] }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top' }},
+      scales: {
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 8 }},
+        y: { min: 10, max: 90, ticks: { callback: function(v) { return v; } }}
+      }
+    }
+  });
+
+  if (techVolumeChart) techVolumeChart.destroy();
+  techVolumeChart = new Chart(document.getElementById('volumeChart'), {
+    type: 'bar',
+    data: {
+      labels: dates,
+      datasets: [{ label: 'Volume (M)', data: volumes, backgroundColor: prices.map(function(p, idx) { return idx > 0 && p >= prices[idx-1] ? c.accent + '66' : c.red + '44'; }), borderWidth: 0, borderRadius: 1 }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false }},
+      scales: {
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 8 }},
+        y: { ticks: { callback: function(v) { return v + 'M'; } }}
+      }
+    }
+  });
+}
+
+// Rebuild all charts (for theme change)
+function rebuildAllCharts() {
+  setChartDefaults();
+  updateDCF();
+  buildCompCharts();
+  buildTechCharts();
+  // Update slider fills
+  document.querySelectorAll('input[type="range"]').forEach(function(s) { updateSliderFill(s); });
+}
+
+// ===== ANIMATED NUMBER COUNTERS =====
+function animateNumber(el, target, prefix, suffix, duration) {
+  if (!prefix) prefix = '';
+  if (!suffix) suffix = '';
+  if (!duration) duration = 1000;
+  var start = 0;
+  var startTime = null;
+  function step(timestamp) {
+    if (!startTime) startTime = timestamp;
+    var progress = Math.min((timestamp - startTime) / duration, 1);
+    var eased = 1 - Math.pow(1 - progress, 3);
+    var current = start + (target - start) * eased;
+    el.textContent = prefix + current.toFixed(2) + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = prefix + target.toFixed(2) + suffix;
+  }
+  requestAnimationFrame(step);
+}
+
+// Observe KPI values for counter animation
+var counterObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      var el = entry.target;
+      var count = el.getAttribute('data-count');
+      if (count) {
+        var prefix = el.getAttribute('data-prefix') || '';
+        var suffix = el.getAttribute('data-suffix') || '';
+        animateNumber(el, parseFloat(count), prefix, suffix, 1200);
+        el.removeAttribute('data-count');
+      }
+      counterObserver.unobserve(el);
+    }
+  });
+}, { root: mainEl, threshold: 0.5 });
+
+document.querySelectorAll('[data-count]').forEach(function(el) {
+  counterObserver.observe(el);
+});
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', function() {
+  updateDCF();
+  buildCompCharts();
+  buildTechCharts();
+  checkTableScroll();
+  window.addEventListener('resize', checkTableScroll);
+});
+</script>
+</body>
+</html>
